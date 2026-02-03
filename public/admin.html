@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+
+<style>
+body{
+  font-family:Arial;
+  background:#0f172a;
+  color:white;
+  margin:0;
+}
+
+/* NAVBAR */
+.navbar{
+  position:sticky;
+  top:0;
+  background:#020617;
+  padding:12px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:10;
+}
+.navbar b{color:white}
+.navbar a{
+  color:#e5e7eb;
+  text-decoration:none;
+  margin-left:15px;
+}
+.navbar a:hover{color:white}
+
+/* DASHBOARD */
+.wrapper{padding:20px}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px
+}
+.card{
+  background:#ffffff15;
+  padding:14px;
+  border-radius:10px
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px
+}
+th,td{
+  border:1px solid #ffffff30;
+  padding:8px;
+  text-align:left
+}
+</style>
+</head>
+
+<body>
+
+<!-- ADMIN LOGIN PROTECTION -->
+<script>
+if(!localStorage.getItem("adminToken")){
+  location.href="/admin-login.html";
+}
+</script>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <b>PG Finder</b>
+  <div>
+    <a href="/">User</a>
+    <a href="/owner.html">Owner</a>
+    <a href="/admin.html">Admin</a>
+  </div>
+</div>
+
+<div class="wrapper">
+
+<h2>Admin Dashboard</h2>
+
+<div class="cards">
+  <div class="card">Users: <span id="users"></span></div>
+  <div class="card">PGs: <span id="pgs"></span></div>
+  <div class="card">Bookings: <span id="bookings"></span></div>
+</div>
+
+<h3>PG List</h3>
+<table id="pgTable"></table>
+
+<h3>Bookings</h3>
+<table id="bookTable"></table>
+
+</div>
+
+<script>
+// Stats
+fetch("/api/admin/stats")
+.then(r=>r.json())
+.then(d=>{
+  users.innerText=d.users;
+  pgs.innerText=d.pgs;
+  bookings.innerText=d.bookings;
+});
+
+// PGs
+fetch("/api/admin/pgs")
+.then(r=>r.json())
+.then(data=>{
+  pgTable.innerHTML="<tr><th>Name</th><th>City</th><th>Price</th><th>Available</th></tr>";
+  data.forEach(p=>{
+    pgTable.innerHTML+=`
+    <tr>
+      <td>${p.name}</td>
+      <td>${p.city}</td>
+      <td>₹${p.price}</td>
+      <td>${p.available_rooms}</td>
+    </tr>`;
+  });
+});
+
+// Bookings
+fetch("/api/admin/bookings")
+.then(r=>r.json())
+.then(data=>{
+  bookTable.innerHTML="<tr><th>PG</th><th>User</th><th>Phone</th><th>Date</th></tr>";
+  data.forEach(b=>{
+    bookTable.innerHTML+=`
+    <tr>
+      <td>${b.pg}</td>
+      <td>${b.user_name}</td>
+      <td>${b.user_phone}</td>
+      <td>${b.booking_date}</td>
+    </tr>`;
+  });
+});
+</script>
+
+</body>
+</html>

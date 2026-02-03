@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family:Arial;background:#0f172a;color:white;text-align:center;padding-top:120px">
+
+<h2>Admin Login</h2>
+
+<input id="email" placeholder="Admin Email"><br><br>
+<input id="pass" type="password" placeholder="Password"><br><br>
+
+<button onclick="login()">Login</button>
+
+<p id="msg"></p>
+
+<script>
+function login(){
+fetch("/api/auth/login",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+email:email.value,
+password:pass.value
+})
+})
+.then(res=>res.json())
+.then(data=>{
+  console.log("LOGIN RESPONSE:", data);
+
+  if(data.role === "admin"){
+    localStorage.setItem("adminToken", data.token);
+    window.location.href = "/admin.html";
+  } else {
+    msg.innerText = "Not Admin";
+  }
+})
+.catch(err=>{
+  console.log(err);
+  msg.innerText="Server error";
+});
+}
+</script>
+
+</body>
+</html>

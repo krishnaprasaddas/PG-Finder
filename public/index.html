@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart PG Finder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: Arial, Helvetica, sans-serif;
+  background:#0f172a;
+  color:white;
+}
+
+/* HERO */
+.hero{
+  min-height:60vh;
+  background:
+    linear-gradient(120deg,#0ea5e955,#6366f155),
+    url("https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=1600&auto=format&fit=crop");
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px 15px;
+}
+
+.hero h1{font-size:42px;margin-bottom:8px}
+.hero p{opacity:.9}
+
+/* FILTER PANEL */
+.filters{
+  max-width:420px;
+  margin:-60px auto 20px;
+  background:#020617;
+  padding:20px;
+  border-radius:18px;
+  box-shadow:0 15px 40px #00000060;
+  animation:drop .6s ease;
+}
+
+@keyframes drop{
+  from{transform:translateY(-30px);opacity:0}
+  to{transform:none;opacity:1}
+}
+
+.filters input{
+  width:100%;
+  padding:12px;
+  margin-bottom:10px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+}
+
+.filters button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  background:#6366f1;
+  color:white;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.filters button:hover{
+  transform:scale(1.03);
+}
+
+/* RESULTS */
+.container{
+  padding:20px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:16px;
+}
+
+/* CARD */
+.card{
+  background:#ffffff15;
+  border-radius:14px;
+  padding:14px;
+  box-shadow:0 8px 20px #00000040;
+  animation:fadeUp .4s ease forwards;
+  opacity:0;
+}
+
+@keyframes fadeUp{
+  to{opacity:1;transform:none}
+}
+
+.card h3{margin:0}
+.badge{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:20px;
+  background:#22c55e;
+  color:#052e16;
+  font-size:12px;
+}
+
+.full{background:#ef4444;color:#450a0a}
+
+.price{font-weight:bold;margin-top:6px}
+
+.footer{
+  text-align:center;
+  opacity:.7;
+  margin:25px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <h1>Find Your Perfect PG</h1>
+    <p>Search by location • price • rooms • date</p>
+  </div>
+</div>
+
+<!-- FILTERS (VERTICAL) -->
+<div class="filters">
+  <input id="state" placeholder="State">
+  <input id="city" placeholder="City">
+  <input id="place" placeholder="Place / Area">
+  <input id="rooms" placeholder="Minimum Rooms">
+  <input id="minPrice" placeholder="Min Price">
+  <input id="maxPrice" placeholder="Max Price">
+  <input id="date" type="date">
+  <button onclick="search()">Search PG</button>
+</div>
+
+<!-- RESULTS -->
+<div class="container">
+  <div id="result" class="grid"></div>
+</div>
+
+<div class="footer">Built with Node + MySQL 🚀</div>
+
+<script>
+function card(pg){
+  const full = Number(pg.available_rooms)===0;
+  return `
+  <div class="card">
+    <h3>${pg.name}</h3>
+    <p>${pg.place || ""} ${pg.city}</p>
+
+    <div>₹${pg.price}/month</div>
+    <div>Available: ${pg.available_rooms}</div>
+
+    <input placeholder="Your Name" id="n${pg.id}">
+    <input placeholder="Phone" id="p${pg.id}">
+
+    <button ${full?"disabled":""} onclick="book(${pg.id})">
+      ${full?"FULL":"Book Room"}
+    </button>
+  </div>`;
+}
+
+function search(){
+const params = new URLSearchParams({
+state:state.value,
+city:city.value,
+place:place.value,
+rooms:rooms.value,
+minPrice:minPrice.value,
+maxPrice:maxPrice.value,
+date:date.value
+});
+
+fetch("/api/user/search?"+params.toString())
+.then(r=>r.json())
+.then(data=>{
+result.innerHTML="";
+if(!data.length){
+result.innerHTML="<p>No PG Found</p>";
+return;
+}
+data.forEach(pg=> result.innerHTML+=card(pg));
+});
+}
+
+function book(id){
+  const name=document.getElementById("n"+id).value;
+  const phone=document.getElementById("p"+id).value;
+
+  fetch("/api/user/book",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({pgId:id,name,phone})
+  })
+  .then(r=>r.json())
+  .then(d=>{
+    alert(d.message);
+    search();
+  });
+}
+</script>
+
+
+</body>
+<style>
+.navbar{
+  position:sticky;
+  top:0;
+  background:#020617;
+  padding:12px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:10;
+}
+.navbar b{color:white}
+.navbar a{
+  color:#e5e7eb;
+  text-decoration:none;
+  margin-left:15px;
+}
+.navbar a:hover{color:white}
+</style>
+
+<div class="navbar">
+  <b>PG Finder</b>
+  <div>
+    <a href="/">User</a>
+    <a href="/owner.html">Owner</a>
+    <a href="/admin.html">Admin</a>
+  </div>
+</div>
+
+</html>

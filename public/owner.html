@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>PG Owner Panel</h2>
+
+<h3>Register Owner</h3>
+<input id="oname" placeholder="Name"><br><br>
+<input id="oemail" placeholder="Email"><br><br>
+<input id="opass" placeholder="Password"><br><br>
+<button onclick="register()">Register</button>
+
+<hr>
+
+<h3>Add PG</h3>
+<input id="pgname" placeholder="PG Name"><br><br>
+<input id="city" placeholder="City"><br><br>
+<input id="price" placeholder="Price"><br><br>
+<input id="total" placeholder="Total Rooms"><br><br>
+<input id="avail" placeholder="Available Rooms"><br><br>
+
+<button onclick="addPG()">Add PG</button>
+
+<p id="msg"></p>
+
+<script>
+let ownerId = 1; // temporary
+
+function register(){
+fetch("/api/auth/register",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+name:oname.value,
+email:oemail.value,
+password:opass.value,
+role:"owner"
+})
+}).then(r=>r.json()).then(d=>alert("Owner Registered"));
+}
+
+function addPG(){
+fetch("/api/owner/addpg",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+owner_id: ownerId,
+name:pgname.value,
+city:city.value,
+price:price.value,
+total_rooms:total.value,
+available_rooms:avail.value
+})
+}).then(r=>r.json()).then(d=>{
+msg.innerText=d.message;
+});
+}
+</script>
+
+</body>
+<style>
+.navbar{
+  position:sticky;
+  top:0;
+  background:#020617;
+  padding:12px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:10;
+}
+.navbar b{color:white}
+.navbar a{
+  color:#e5e7eb;
+  text-decoration:none;
+  margin-left:15px;
+}
+.navbar a:hover{color:white}
+</style>
+
+<div class="navbar">
+  <b>PG Finder</b>
+  <div>
+    <a href="/">User</a>
+    <a href="/owner.html">Owner</a>
+    <a href="/admin.html">Admin</a>
+  </div>
+</div>
+
+</html>
